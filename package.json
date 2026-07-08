@@ -1,0 +1,22 @@
+{
+  "name": "orcafacil",
+  "version": "1.0.0",
+  "description": "OrçaFácil - gere orçamentos profissionais rapidamente.",
+  "private": true,
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js",
+    "migrate": "knex --knexfile server/knexfile.js migrate:latest",
+    "migrate:rollback": "knex --knexfile server/knexfile.js migrate:rollback"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "knex": "^3.2.10",
+    "mysql2": "^3.22.5"
+  }
+}

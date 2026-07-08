@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meus Orçamentos - OrçaFácil</title>
+
+  <link rel="stylesheet" href="../styles/style.css"/>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            principal: 'var(--bg-principal)',
+            card: 'var(--bg-card)',
+            inputBg: 'var(--bg-input)',
+            marca: 'var(--cor-marca)',
+            marcaHover: 'var(--cor-marca-hover)',
+            detalhe: 'var(--cor-detalhe)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet" />
+</head>
+
+<body class="bg-[var(--bg-principal)] text-[var(--texto-claro)] font-['Poppins'] min-h-screen flex flex-col m-0">
+
+
+  <header class="flex flex-col md:flex-row justify-between items-center p-5 bg-card border-b border-inputBg gap-4">
+    <div class="logo text-2xl font-black text-white">
+      <a href="index.html">Orça<span class="text-marca">Fácil</span></a>
+    </div>
+    <nav class="flex gap-5 text-sm md:text-base">
+      <a href="index.html" class="hover:text-marca transition-colors">Início</a>
+      <a href="orcamentos.html" class="hover:text-marca transition-colors">Meus Orçamentos</a>
+      <a href="sobrenos.html" class="hover:text-marca transition-colors">Sobre Nós</a>
+      <a href="planos.html" class="hover:text-marca transition-colors">Planos</a>
+      <a href="login.html" id="linkEntrar" class="hover:text-marca transition-colors">Entrar</a>
+    </nav>
+    <a href="criarconta.html" id="botaoConta"
+      class="bg-marca text-principal font-bold px-5 py-2 rounded-lg hover:bg-marcaHover transition-colors text-sm">
+      Criar Conta →
+    </a>
+  </header>
+
+  <main class="flex-grow">
+    <h1 class="text-center mt-8 text-4xl font-extrabold text-[var(--cor-marca)]">Meus Orçamentos</h1>
+    <p class="text-center text-[var(--texto-mutado)] mt-2">Crie, acompanhe e baixe seus orçamentos em PDF.</p>
+
+    <div
+      class="grid grid-columns-1 md:grid-cols-[repeat(auto-fit,minmax(350px,1fr))] gap-8 p-8 max-w-7xl mx-auto w-full">
+
+      <!-- Preenchido dinamicamente via JS com os orçamentos vindos da API -->
+      <div id="listaOrcamentos" class="contents"></div>
+
+      <p id="semOrcamentos" class="hidden col-span-full text-center text-[var(--texto-mutado)] py-6">
+        Você ainda não criou nenhum orçamento. Clique em "Criar Cotação" para começar!
+      </p>
+
+      <!--Botão para abrir o formulario para inserção-->
+      <button onclick="abrirModal()" id="abrirFormulario"
+        class="group bg-[var(--bg-card)] border border-[var(--cor-marca)] border-opacity-40 rounded-lg p-6 transition-all duration-300 hover:bg-[var(--cor-marca)] hover:-translate-y-1">
+
+        <h2
+          class="text-2xl text-center font-bold mb-3 text-[var(--cor-marca)] transition-colors duration-300 group-hover:text-white">
+          Criar Cotação
+        </h2>
+      </button>
+
+      <!-- Modal com o formulario para inserção -->
+      <div id="modal"
+        class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+        <div id="content" class="bg-[var(--bg-card)] rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden">
+
+
+
+          <!-- Cabeçalho -->
+          <div class=" p-5">
+            <h2 class="text-2xl font-bold text-[var(--cor-marca)]">
+              Nova Cotação
+            </h2>
+            <p class="text-white/80 text-sm mb-3">
+              Adicione os produtos que deseja cotar
+            </p>
+            <hr class="border border-[var(--cor-marca)]">
+          </div>
+
+
+
+          <!-- Planilha para inserção dos dados -->
+          <div class="p-6">
+            <div class="overflow-x-auto border border-[var(--cor-marca)] rounded-xl">
+              <table id="tabelaProdutos" class="w-full table-fixed">
+                <thead>
+                  <tr class="bg-[var(--bg-card)] border border-[var(--cor-marca)] text-white">
+                    <th class="px-2 py-2 w-20 text-left">Cod</th>
+                    <th class="px-3 py-2 w-[32%] text-left">Descrição</th>
+                    <th class="px-2 py-2 w-20 text-left">Um.</th>
+                    <th class="px-2 py-2 w-20 text-left">Quant</th>
+                    <th class="px-2 py-2 w-28 text-center">Valor Unit</th>
+                    <th class="px-2 py-2 w-24 text-center">Impostos %</th>
+                    <th class="px-2 py-2 w-28 text-center">Total</th>
+                    <th class="px-2 py-2 w-16 text-center">Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody id="corpoTabela">
+                  <!-- Linhas adicionadas dinamicamente via adicionarLinha() -->
+                </tbody>
+              </table>
+
+            </div>
+
+            <div class="flex justify-end mt-3 pr-1">
+              <p class="text-lg font-bold text-[var(--cor-marca)]">
+                Total geral: <span id="totalGeral">R$ 0,00</span>
+              </p>
+            </div>
+
+            <!-- Botão adicionar -->
+            <button onclick="adicionarLinha()"
+              class="mt-4 flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-5 py-3 rounded-lg transition">
+              Adicionar Produto
+            </button>
+
+
+            <div class="flex gap-3 mt-6">
+
+              <button onclick="fecharModal()"
+                class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-lg transition">
+                Cancelar
+              </button>
+
+
+
+              <button onclick="Prosseguir() " id="submitbutton"
+                class="flex-1 bg-[var(--cor-marca)] hover:opacity-90 text-white py-3 rounded-lg transition font-semibold">
+                Prosseguir
+              </button>
+
+              <!-- Alerta de sucesso -->
+              <div id="alertaSucesso" class="fixed top-5 right-5 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg
+            opacity-0 translate-x-10 transition-all duration-300 pointer-events-none">
+                Itens cadastrados com sucesso!
+              </div>
+
+
+              <!-- Alerta de erro -->
+            <div id="alertaErro" class="fixed top-5 right-5 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg
+            opacity-0 translate-x-10 transition-all duration-300 pointer-events-none">
+                Erro ao cadastrar os itens.
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+
+
+
+
+
+    <!--Formulario de dados complementares-->
+    <div id="modal2" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50">
+    <div class="bg-[var(--bg-card)] rounded-xl p-6 w-[500px] max-w-[90%]">
+
+    <h2 class="text-xl text-[var(--cor-marca)] font-bold mb-4">Dados do Cliente</h2>
+
+    <div class="flex flex-col gap-3">
+
+      <input id="nomeempresa" name="nomeempresa" type="text" placeholder="Nome da empresa/cliente"
+        class="bg-[var(--bg-input)] p-3 rounded-lg outline-none">
+
+      <input id="cnpj" name="cnpj" type="text" placeholder="CNPJ"
+        class="bg-[var(--bg-input)] p-3 rounded-lg outline-none">
+
+      <input id="telefoneCliente" name="telefoneCliente" type="tel" placeholder="Telefone"
+        class="bg-[var(--bg-input)] p-3 rounded-lg outline-none">
+
+      <input id="emailCliente" name="emailCliente" type="email" placeholder="E-mail"
+        class="bg-[var(--bg-input)] p-3 rounded-lg outline-none">
+
+      <input id="cidade" name="cidade" type="text" placeholder="Cidade-UF"
+        class="bg-[var(--bg-input)] p-3 rounded-lg outline-none">
+
+      <input id="CEP" name="CEP" type="text" placeholder="CEP"
+        class="bg-[var(--bg-input)] p-3 rounded-lg outline-none">
+
+      <div class="flex gap-2 mt-4">
+        <button onclick="fecharModal()"
+          class="flex-1 bg-red-500 text-white py-3 rounded-lg">
+          Cancelar
+        </button>
+
+        <button onclick="abrirObservacoes()" id="submitbutton2"
+          class="flex-1 bg-[var(--cor-marca)] text-white py-3 rounded-lg">
+          Salvar Cotação
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="modal3" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50">
+    <div class="bg-[var(--bg-card)] rounded-xl p-6 w-[500px] max-w-[90%]">
+      <div class="p-5">
+        <h2 class="text-2xl font-bold text-[var(--cor-marca)]">
+          Observações
+        </h2>
+        <p class="text-white/80 text-sm mb-3">
+          Adicione as observações desejadas para seu orçamento.
+        </p>
+        <hr class="border border-[var(--cor-marca)]">
+      </div>
+
+      <textarea id="observacoes" name="observacoes" rows="4" placeholder="Digite suas observações (opcional)"
+        class="w-full bg-[var(--bg-input)] p-3 rounded-lg outline-none resize-none"></textarea>
+
+      <div id="mensagemErroOrcamento" class="hidden mt-3 p-3 rounded-lg text-sm font-semibold bg-red-500/20 text-red-400"></div>
+
+      <div class="flex gap-2 mt-4">
+        <button onclick="fecharModal()"
+          class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-lg transition">
+          Cancelar
+        </button>
+
+        <button onclick="salvarOrcamentoFinal()" id="botaoConcluirOrcamento"
+          class="flex-1 bg-[var(--cor-marca)] hover:opacity-90 text-white py-3 rounded-lg transition font-semibold">
+          Concluir e Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  </main>
+
+  <footer class="bg-[#1a1a1a] text-gray-400 py-10 px-6 mt-10 border-t border-[#2c2c2c]">
+    <div class="max-w-6xl mx-auto flex flex-col gap-8">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <h4 class="text-white font-bold mb-3">OrçaFácil</h4>
+          <ul class="space-y-2 text-sm">
+            <li class="hover:text-white cursor-pointer">Conheça o OrçaFácil</li>
+            <li class="hover:text-white cursor-pointer">Planos e Preços</li>
+            <li class="hover:text-white cursor-pointer">Contato</li>
+            <li class="hover:text-white cursor-pointer">Carreiras</li>
+            <li class="hover:text-white cursor-pointer">Manual de Marca</li>
+            <li class="hover:text-white cursor-pointer">Segurança e Privacidade</li>
+            <li class="hover:text-white cursor-pointer">Termos de uso</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold mb-3">Usando OrçaFácil</h4>
+          <ul class="space-y-2 text-sm">
+            <li class="hover:text-white cursor-pointer">Orça Academy</li>
+            <li class="hover:text-white cursor-pointer">Implantação Guiada</li>
+            <li class="hover:text-white cursor-pointer">Treinamento ao vivo</li>
+            <li class="hover:text-white cursor-pointer">Central de ajuda</li>
+            <li class="hover:text-white cursor-pointer">Youtube</li>
+            <li class="hover:text-white cursor-pointer">Blog</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold mb-3">Parceiros</h4>
+          <ul class="space-y-2 text-sm">
+            <li class="hover:text-white cursor-pointer">Parceiros Top Especialistas</li>
+            <li class="hover:text-white cursor-pointer">Parceiros Afiliados</li>
+            <li class="hover:text-white cursor-pointer">API e Aplicativos</li>
+            <li class="hover:text-white cursor-pointer">Clube de Vantagens</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold mb-3">Fale Conosco</h4>
+          <ul class="space-y-2 text-sm">
+            <li class="hover:text-white cursor-pointer">Chat Online</li>
+            <li class="hover:text-white cursor-pointer">Telefone</li>
+            <li class="hover:text-white cursor-pointer">WhatsApp</li>
+            <li class="hover:text-white cursor-pointer">Email</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-[#2c2c2c] my-4"></div>
+
+      <h4 class="text-center text-xs text-gray-500 leading-relaxed">
+        OrçaFácil — 2025 – © Todos os direitos reservados. LWSA – Filial OrçaFácil. CNPJ: 00.000.000/0000-00
+      </h4>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/scriptorcamentos.js"></script>
+
+</body>
+
+</html>
